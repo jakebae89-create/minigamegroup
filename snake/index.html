@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스네이크</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: #eee;
+    }
+
+    #home-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 2px solid #e94560;
+      color: #e94560;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      z-index: 100;
+    }
+    #home-btn:hover { background: #e94560; color: #fff; }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+      color: #e94560;
+    }
+
+    #hud {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+      background: #16213e;
+      padding: 10px 24px;
+      border-radius: 8px;
+    }
+
+    #hud span { color: #e94560; font-weight: bold; }
+
+    canvas {
+      background: #0f3460;
+      border-radius: 10px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+      display: block;
+    }
+
+    #message {
+      margin-top: 14px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      min-height: 30px;
+      color: #ffd700;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 32px;
+      background: #e94560;
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    button:hover { background: #c73652; }
+
+    #keys {
+      margin-top: 12px;
+      color: #555;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <a id="home-btn" href="../index.html">← 홈</a>
+  <h1>🐍 스네이크</h1>
+
+  <div id="hud">
+    <div>점수: <span id="score">0</span></div>
+    <div>최고: <span id="best">0</span></div>
+  </div>
+
+  <canvas id="canvas" width="400" height="400"></canvas>
+  <div id="message">스페이스바 또는 버튼으로 시작</div>
+  <button id="start-btn">시작</button>
+  <div id="keys">방향키 또는 WASD로 조작</div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const messageEl = document.getElementById('message');
+    const startBtn = document.getElementById('start-btn');
+
+    const GRID = 20, CELL = canvas.width / GRID;
+
+    let snake, dir, nextDir, food, score, best, running, interval;
+
+    best = 0;
+
+    function randFood() {
+      const occupied = new Set(snake.map(s => `${s.x},${s.y}`));
+      let pos;
+      do {
+        pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+      } while (occupied.has(`${pos.x},${pos.y}`));
+      return pos;
+    }
+
+    function startGame() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      scoreEl.textContent = 0;
+      messageEl.textContent = '';
+      food = randFood();
+      clearInterval(interval);
+      running = true;
+      startBtn.textContent = '재시작';
+      interval = setInterval(tick, 130);
+    }
+
+    function tick() {
+      dir = nextDir;
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+      if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID ||
+          snake.some(s => s.x === head.x && s.y === head.y)) {
+        clearInterval(interval);
+        running = false;
+        if (score > best) { best = score; bestEl.textContent = best; }
+        messageEl.textContent = `게임 오버! 점수: ${score}`;
+        draw();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        scoreEl.textContent = score;
+        food = randFood();
+        clearInterval(interval);
+        interval = setInterval(tick, Math.max(60, 130 - score * 3));
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      for (let i = 0; i < GRID; i++) {
+        for (let j = 0; j < GRID; j++) {
+          ctx.strokeRect(i * CELL, j * CELL, CELL, CELL);
+        }
+      }
+
+      // Food
+      ctx.fillStyle = '#e94560';
+      ctx.beginPath();
+      ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL / 2 - 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Snake
+      snake.forEach((seg, i) => {
+        const t = i / (snake.length - 1 || 1);
+        ctx.fillStyle = i === 0 ? '#66bb6a' : `hsl(${120 - t * 40}, 60%, ${50 - t * 15}%)`;
+        ctx.beginPath();
+        ctx.roundRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2, 4);
+        ctx.fill();
+      });
+
+      // Game over overlay
+      if (!running && snake) {
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    startBtn.addEventListener('click', startGame);
+
+    document.addEventListener('keydown', e => {
+      const map = {
+        ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 }, W: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 }, S: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 }, a: { x: -1, y: 0 }, A: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 }, d: { x: 1, y: 0 }, D: { x: 1, y: 0 },
+      };
+      if (e.key === ' ') { e.preventDefault(); if (!running) startGame(); return; }
+      const d = map[e.key];
+      if (!d || !running) return;
+      if (d.x === -dir.x && d.y === -dir.y) return;
+      nextDir = d;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    });
+
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>틱택토</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: #eee;
+    }
+
+    #home-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 2px solid #e94560;
+      color: #e94560;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      z-index: 100;
+    }
+    #home-btn:hover { background: #e94560; color: #fff; }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+      color: #e94560;
+    }
+
+    #mode-btns {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      padding: 8px 20px;
+      border: 2px solid #4fc3f7;
+      background: transparent;
+      color: #4fc3f7;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .mode-btn.active, .mode-btn:hover { background: #4fc3f7; color: #1a1a2e; }
+
+    #status {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      min-height: 30px;
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 110px);
+      grid-template-rows: repeat(3, 110px);
+      gap: 8px;
+    }
+
+    .cell {
+      background: #16213e;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    .cell:hover:not(.taken) { background: #1e2f5a; transform: scale(1.04); }
+    .cell.taken { cursor: default; }
+    .cell.win { background: #1e3a2e; }
+
+    .cell.X { color: #e94560; }
+    .cell.O { color: #4fc3f7; }
+
+    #score-board {
+      display: flex;
+      gap: 24px;
+      margin-top: 20px;
+      background: #16213e;
+      padding: 10px 24px;
+      border-radius: 8px;
+    }
+
+    .score-item { text-align: center; }
+    .score-item .label { color: #888; font-size: 0.8rem; }
+    .score-item .num { font-size: 1.4rem; font-weight: bold; }
+    .score-item.x .num { color: #e94560; }
+    .score-item.o .num { color: #4fc3f7; }
+    .score-item.draw .num { color: #ffd700; }
+
+    #restart {
+      margin-top: 14px;
+      padding: 10px 32px;
+      background: #e94560;
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    #restart:hover { background: #c73652; }
+  </style>
+</head>
+<body>
+  <a id="home-btn" href="../index.html">← 홈</a>
+  <h1>⭕ 틱택토</h1>
+
+  <div id="mode-btns">
+    <button class="mode-btn active" id="pvp-btn">2인 대전</button>
+    <button class="mode-btn" id="ai-btn">AI 대전</button>
+  </div>
+
+  <div id="status">X의 차례</div>
+
+  <div id="board">
+    <div class="cell" data-i="0"></div>
+    <div class="cell" data-i="1"></div>
+    <div class="cell" data-i="2"></div>
+    <div class="cell" data-i="3"></div>
+    <div class="cell" data-i="4"></div>
+    <div class="cell" data-i="5"></div>
+    <div class="cell" data-i="6"></div>
+    <div class="cell" data-i="7"></div>
+    <div class="cell" data-i="8"></div>
+  </div>
+
+  <div id="score-board">
+    <div class="score-item x"><div class="label">X 승</div><div class="num" id="x-score">0</div></div>
+    <div class="score-item draw"><div class="label">무승부</div><div class="num" id="d-score">0</div></div>
+    <div class="score-item o"><div class="label">O 승</div><div class="num" id="o-score">0</div></div>
+  </div>
+
+  <button id="restart">새 게임</button>
+
+  <script>
+    const cells = document.querySelectorAll('.cell');
+    const statusEl = document.getElementById('status');
+    const restartBtn = document.getElementById('restart');
+    const pvpBtn = document.getElementById('pvp-btn');
+    const aiBtn = document.getElementById('ai-btn');
+    const scores = { X: 0, O: 0, D: 0 };
+
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    let board, turn, gameOver, vsAI;
+
+    vsAI = false;
+
+    pvpBtn.addEventListener('click', () => {
+      vsAI = false;
+      pvpBtn.classList.add('active');
+      aiBtn.classList.remove('active');
+      init();
+    });
+
+    aiBtn.addEventListener('click', () => {
+      vsAI = true;
+      aiBtn.classList.add('active');
+      pvpBtn.classList.remove('active');
+      init();
+    });
+
+    function init() {
+      board = Array(9).fill(null);
+      turn = 'X';
+      gameOver = false;
+      cells.forEach(c => {
+        c.textContent = '';
+        c.className = 'cell';
+      });
+      statusEl.textContent = 'X의 차례';
+    }
+
+    function checkWin(b, p) {
+      return WINS.find(line => line.every(i => b[i] === p)) || null;
+    }
+
+    function checkDraw(b) {
+      return b.every(v => v !== null) && !checkWin(b, 'X') && !checkWin(b, 'O');
+    }
+
+    function minimax(b, isMax) {
+      if (checkWin(b, 'O')) return 10;
+      if (checkWin(b, 'X')) return -10;
+      if (b.every(v => v)) return 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = isMax ? 'O' : 'X';
+        const val = minimax(b, !isMax);
+        b[i] = null;
+        best = isMax ? Math.max(best, val) : Math.min(best, val);
+      }
+      return best;
+    }
+
+    function aiMove() {
+      let best = -Infinity, move = -1;
+      for (let i = 0; i < 9; i++) {
+        if (board[i]) continue;
+        board[i] = 'O';
+        const val = minimax(board, false);
+        board[i] = null;
+        if (val > best) { best = val; move = i; }
+      }
+      return move;
+    }
+
+    function play(i) {
+      if (gameOver || board[i]) return;
+
+      board[i] = turn;
+      cells[i].textContent = turn === 'X' ? '✕' : '○';
+      cells[i].classList.add('taken', turn);
+
+      const winLine = checkWin(board, turn);
+      if (winLine) {
+        winLine.forEach(idx => cells[idx].classList.add('win'));
+        statusEl.textContent = `${turn} 승리!`;
+        scores[turn]++;
+        document.getElementById(turn === 'X' ? 'x-score' : 'o-score').textContent = scores[turn];
+        gameOver = true;
+        return;
+      }
+
+      if (checkDraw(board)) {
+        statusEl.textContent = '무승부!';
+        scores.D++;
+        document.getElementById('d-score').textContent = scores.D;
+        gameOver = true;
+        return;
+      }
+
+      turn = turn === 'X' ? 'O' : 'X';
+      statusEl.textContent = `${turn}의 차례`;
+
+      if (vsAI && turn === 'O' && !gameOver) {
+        setTimeout(() => play(aiMove()), 300);
+      }
+    }
+
+    cells.forEach(cell => {
+      cell.addEventListener('click', () => {
+        if (vsAI && turn === 'O') return;
+        play(+cell.dataset.i);
+      });
+    });
+
+    restartBtn.addEventListener('click', init);
+
+    init();
+  </script>
+</body>
+</html>

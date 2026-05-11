@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게임 모음</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: #eee;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: #e94560;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: #888;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .card {
+      background: #16213e;
+      border-radius: 14px;
+      padding: 36px 28px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .card:hover {
+      border-color: #e94560;
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(233, 69, 96, 0.25);
+    }
+
+    .card .icon {
+      font-size: 3.5rem;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: #888;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 28px;
+      background: #e94560;
+      color: #fff;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .card:hover .btn {
+      background: #c73652;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #444;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 게임 모음</h1>
+    <p>6가지 클래식 게임을 즐겨보세요</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="minesweeper/index.html">
+      <span class="icon">💣</span>
+      <h2>지뢰찾기</h2>
+      <p>숨겨진 지뢰를 피해 모든 칸을 열어보세요. 초급부터 고급까지 3단계 난이도.</p>
+      <span class="btn">플레이</span>
+    </a>
+
+    <a class="card" href="tetris/index.html">
+      <span class="icon">🟦</span>
+      <h2>테트리스</h2>
+      <p>떨어지는 블록을 쌓아 줄을 완성하세요. 방향키로 이동, Space로 즉시 드롭.</p>
+      <span class="btn">플레이</span>
+    </a>
+
+    <a class="card" href="snake/index.html">
+      <span class="icon">🐍</span>
+      <h2>스네이크</h2>
+      <p>먹이를 먹으며 몸집을 키우세요. 벽이나 자기 몸에 닿으면 게임 오버!</p>
+      <span class="btn">플레이</span>
+    </a>
+
+    <a class="card" href="tictactoe/index.html">
+      <span class="icon">⭕</span>
+      <h2>틱택토</h2>
+      <p>3×3 보드에서 3개를 먼저 연결하세요. 2인 플레이 또는 AI 대전 모드.</p>
+      <span class="btn">플레이</span>
+    </a>
+
+    <a class="card" href="2048/index.html">
+      <span class="icon">🔢</span>
+      <h2>2048</h2>
+      <p>같은 숫자 타일을 합쳐 2048을 만드세요. 방향키로 타일을 밀어보세요.</p>
+      <span class="btn">플레이</span>
+    </a>
+    <a class="card" href="breakout/index.html">
+      <span class="icon">🧱</span>
+      <h2>벽돌깨기</h2>
+      <p>공을 튕겨 모든 벽돌을 깨세요. 레벨이 오를수록 속도가 빨라집니다.</p>
+      <span class="btn">플레이</span>
+    </a>
+  </div>
+
+  <footer>© 2025 게임 모음</footer>
+
+</body>
+</html>
